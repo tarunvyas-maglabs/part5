@@ -21,7 +21,7 @@ const App = () => {
       setUser(user)
       window.localStorage.setItem('loggedBlogappUser', JSON.stringify(user))
     } catch {
-      setErrorMessage({text: 'wrong username or password', type: 'error'})
+      setErrorMessage({ text: 'wrong username or password', type: 'error' })
       setTimeout(() => {
         setErrorMessage(null)
       }, 5000)
@@ -38,15 +38,15 @@ const App = () => {
       .create(blogObject)
       .then(returnedBlog => {
         setBlogs(blogs.concat(returnedBlog))
-    })  
+      })
   }
 
   const updateBlogLikes = (blogId, updatedBlogObject) => {
     blogService
-    .updateLikes(blogId, updatedBlogObject)
-    .then(returnedBlog => {
-      setBlogs(blogs.map(blog => blog.id === blogId? returnedBlog: blog))
-    })
+      .updateLikes(blogId, updatedBlogObject)
+      .then(returnedBlog => {
+        setBlogs(blogs.map(blog => blog.id === blogId? returnedBlog: blog))
+      })
   }
 
   const deleteBlog = (blogId) => {
@@ -62,7 +62,7 @@ const App = () => {
       <div>
         <label>
           username
-          <input type='text' 
+          <input type='text'
             value={username}
             onChange={({ target }) => setUsername(target.value)}
           />
@@ -84,7 +84,7 @@ const App = () => {
   useEffect(() => {
     blogService.getAll().then(blogs =>
       setBlogs(blogs.sort((a, b) => b.likes - a.likes))
-    )  
+    )
   }, [blogs])
 
   useEffect(() => {
@@ -118,7 +118,12 @@ const App = () => {
       </Togglable>
       {blogs.map(blog => {
         return (
-        <Blog key={blog.id} blog={blog} updateLikes={updateBlogLikes} deleteBlog={deleteBlog} userName={user.name}/>
+          <Blog key={blog.id}
+            blog={blog}
+            updateLikes={updateBlogLikes}
+            deleteBlog={deleteBlog}
+            userName={user.name}
+          />
         )}
       )}
     </div>

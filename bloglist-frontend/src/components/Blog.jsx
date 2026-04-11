@@ -3,19 +3,19 @@ import { useState }  from 'react'
 const Blog = ({ blog, updateLikes, deleteBlog, userName }) => {
   const [fullBlogVisible, setFullBlogVisibile] = useState(false)
 
-  const hideWhenVisible = { display: fullBlogVisible ? 'none' : ''}
-  const showWhenVisible = { display: fullBlogVisible ? '' : 'none'}
+  const hideWhenVisible = { display: fullBlogVisible ? 'none' : '' }
+  const showWhenVisible = { display: fullBlogVisible ? '' : 'none' }
 
   const toggleVisibility = () => {setFullBlogVisibile(!fullBlogVisible)}
 
   const handleLike = () => {
     const updatedBlogObject = {
-        title: blog.title,
-        author: blog.author,
-        url: blog.url,
-        likes: blog.likes + 1,
-        user: blog.user.id
-      }
+      title: blog.title,
+      author: blog.author,
+      url: blog.url,
+      likes: blog.likes + 1,
+      user: blog.user.id
+    }
     updateLikes(blog.id, updatedBlogObject)
   }
 
@@ -55,10 +55,11 @@ const Blog = ({ blog, updateLikes, deleteBlog, userName }) => {
           {blog.user.name}
         </div>
         {blog.user.name === userName && (
-        <button onClick={handleDelete}>delete</button>
+          <button onClick={handleDelete}>delete</button>
         )}
       </div>
-  </div>
-)}
+    </div>
+  )
+}
 
 export default Blog

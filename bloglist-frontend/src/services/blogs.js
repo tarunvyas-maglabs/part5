@@ -1,7 +1,7 @@
 import axios from 'axios'
 const baseUrl = '/api/blogs'
 
-let token = null;
+let token = null
 
 const getAll = () => {
   const request = axios.get(baseUrl)
@@ -14,7 +14,7 @@ const setToken = newToken => {
 
 const create = async newObject => {
   const config = {
-    headers: { Authorization: token}
+    headers: { Authorization: token }
   }
   const response = await axios.post(baseUrl, newObject, config)
   return response.data
@@ -27,7 +27,7 @@ const updateLikes = async (blogId, updatedBlog) => {
 
 const deleteBlog = async (blogId) => {
   const config = {
-    headers: { Authorization: token}
+    headers: { Authorization: token }
   }
   const response = await axios.delete(`${baseUrl}/${blogId}`, config)
   return response.data

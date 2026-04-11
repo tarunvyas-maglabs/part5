@@ -41,7 +41,7 @@ const BlogForm = ({ createBlog }) => {
       </div>
       <button type='submit'>create</button>
     </form>
-    </>)
+  </>)
 }
 
 export default BlogForm
