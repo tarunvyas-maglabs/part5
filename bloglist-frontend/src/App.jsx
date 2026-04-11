@@ -33,7 +33,7 @@ const App = () => {
     setUser(null)
   }
 
-  const addBlog = (blogObject) => {
+  const createBlog = (blogObject) => {
     blogService
       .create(blogObject)
       .then(returnedBlog => {
@@ -47,6 +47,14 @@ const App = () => {
     .then(returnedBlog => {
       setBlogs(blogs.map(blog => blog.id === blogId? returnedBlog: blog))
     })
+  }
+
+  const deleteBlog = (blogId) => {
+    blogService
+      .deleteBlog(blogId)
+      .then(() => {
+        setBlogs(blogs.filter(b => b.id !== blogId))
+      })
   }
 
   const loginForm = () => (
@@ -75,9 +83,9 @@ const App = () => {
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
-      setBlogs( blogs )
+      setBlogs(blogs.sort((a, b) => b.likes - a.likes))
     )  
-  }, [])
+  }, [blogs])
 
   useEffect(() => {
     const loggedUser = window.localStorage.getItem('loggedBlogappUser')
@@ -106,14 +114,12 @@ const App = () => {
         <button onClick={handleLogout}>logout</button>
       </p>
       <Togglable buttonLabel='create'>
-        <BlogForm addBlog={addBlog}/>
+        <BlogForm createBlog={createBlog}/>
       </Togglable>
       {blogs.map(blog => {
         return (
-        <Blog key={blog.id} blog={blog} updateLikes={updateBlogLikes}/>
-      )
-      }
-        
+        <Blog key={blog.id} blog={blog} updateLikes={updateBlogLikes} deleteBlog={deleteBlog} userName={user.name}/>
+        )}
       )}
     </div>
   )

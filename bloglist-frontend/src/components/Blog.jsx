@@ -1,6 +1,6 @@
 import { useState }  from 'react'
 
-const Blog = ({ blog, updateLikes }) => {
+const Blog = ({ blog, updateLikes, deleteBlog, userName }) => {
   const [fullBlogVisible, setFullBlogVisibile] = useState(false)
 
   const hideWhenVisible = { display: fullBlogVisible ? 'none' : ''}
@@ -17,6 +17,12 @@ const Blog = ({ blog, updateLikes }) => {
         user: blog.user.id
       }
     updateLikes(blog.id, updatedBlogObject)
+  }
+
+  const handleDelete = () => {
+    if(window.confirm(`Remove blog ${blog.title} by ${blog.author}`)){
+      deleteBlog(blog.id)
+    }
   }
 
   const blogStyle = {
@@ -48,6 +54,9 @@ const Blog = ({ blog, updateLikes }) => {
         <div>
           {blog.user.name}
         </div>
+        {blog.user.name === userName && (
+        <button onClick={handleDelete}>delete</button>
+        )}
       </div>
   </div>
 )}
