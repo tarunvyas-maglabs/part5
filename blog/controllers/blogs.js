@@ -47,21 +47,28 @@ blogsRouter.delete('/:id', middleware.userExtractor, async (request, response) =
   return response.status(401).json({ error: 'unauthorized access'})
 })
 
-blogsRouter.put('/:id', async (request, repsonse) => {
+blogsRouter.put('/:id', async (request, response) => {
   const body = request.body
 
   const blog = await Blog.findById(request.params.id)
   if (!blog) {
-    return repsonse.status(404).end()
+    return response.status(404).end()
+  }
+
+  const user = await User.findById(body.user)
+  if (!user) {
+    return response.status(401).json({error: 'user not found'})
   }
   
   blog.title = body.title
   blog.author = body.author
   blog.url = body.url
   blog.likes = body.likes
+  blog.user = user._id
 
-  const updatedBlog = await blog.save()
-  return repsonse.json(updatedBlog)
+  await blog.save()
+  const updatedBlog = await Blog.findById(request.params.id).populate('user', { username: 1, name: 1})
+  return response.json(updatedBlog)
 })
 
 module.exports = blogsRouter

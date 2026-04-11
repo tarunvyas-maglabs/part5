@@ -41,6 +41,14 @@ const App = () => {
     })  
   }
 
+  const updateBlogLikes = (blogId, updatedBlogObject) => {
+    blogService
+    .updateLikes(blogId, updatedBlogObject)
+    .then(returnedBlog => {
+      setBlogs(blogs.map(blog => blog.id === blogId? returnedBlog: blog))
+    })
+  }
+
   const loginForm = () => (
     <form onSubmit={handleSubmit}>
       <div>
@@ -100,8 +108,12 @@ const App = () => {
       <Togglable buttonLabel='create'>
         <BlogForm addBlog={addBlog}/>
       </Togglable>
-      {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+      {blogs.map(blog => {
+        return (
+        <Blog key={blog.id} blog={blog} updateLikes={updateBlogLikes}/>
+      )
+      }
+        
       )}
     </div>
   )
