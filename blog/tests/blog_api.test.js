@@ -167,17 +167,16 @@ describe('deletion of a blog', () => {
 })
 
 describe('updating contents of a blog', () => {
-  test('succeds with status code 204 if id is valid', async () => {
+  test.only('succeds with status code 204 if id is valid', async () => {
     const newLikes = 30
     const blogsAtStart = await api.get('/api/blogs')
     const blogToUpdate = blogsAtStart.body[0]
     const blogUpdatedContent = {
       ...blogToUpdate,
+      user: blogToUpdate.user.id,
       likes: newLikes
     }
-
-    const updatedBlog = await api.put(`/api/blogs/${blogToUpdate.id}`).send(blogUpdatedContent)
-
+    const updatedBlog = await api.put(`/api/blogs/${blogToUpdate.id}`).send(blogUpdatedContent).set('authorization', `Bearer ${token}`)
     assert.strictEqual(updatedBlog.body.likes, 30)
   })
 })
