@@ -35,7 +35,7 @@ const Blog = ({ blog, updateLikes, deleteBlog, userName }) => {
 
   return (
     <div style={blogStyle}>
-      <div style={hideWhenVisible} className='untoggled'>
+      <div style={hideWhenVisible} className='untoggled' data-testId='blogs'>
         {blog.title} {blog.author}
         <button onClick={toggleVisibility}>view</button>
       </div>
