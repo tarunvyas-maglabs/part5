@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
-import Blog from './components/Blog'
+import { Routes, Route, Link, useMatch } from 'react-router-dom'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import BlogList from './components/BlogList'
+import Blog from './components/Blog'
 import Notification from './components/Notification'
 import Togglable from './components/Togglable'
 import BlogForm from './components/BlogForm'
@@ -12,6 +14,12 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
+
+  const match = useMatch('/blogs/:id')
+
+  const blog = match
+    ? blogs.find(blog => blog.id === match.params.id)
+    : null
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -26,6 +34,14 @@ const App = () => {
         setErrorMessage(null)
       }, 5000)
     }
+  }
+
+  const deleteBlog = (blogId) => {
+    blogService
+      .deleteBlog(blogId)
+      .then(() => {
+        setBlogs(blogs.filter(b => b.id !== blogId))
+      })
   }
 
   const handleLogout = () => {
@@ -46,14 +62,6 @@ const App = () => {
       .updateLikes(blogId, updatedBlogObject)
       .then(returnedBlog => {
         setBlogs(blogs.map(blog => blog.id === blogId? returnedBlog: blog))
-      })
-  }
-
-  const deleteBlog = (blogId) => {
-    blogService
-      .deleteBlog(blogId)
-      .then(() => {
-        setBlogs(blogs.filter(b => b.id !== blogId))
       })
   }
 
@@ -95,39 +103,32 @@ const App = () => {
     }
   }, [])
 
-  if (!user) {
-    return (
-      <div>
-        <h2>logging in to application</h2>
-        <Notification message={errorMessage}/>
-        {loginForm()}
-      </div>
-    )
+  const padding = {
+    padding: 5
   }
 
-  return (
+  return(
     <div>
-      <h2>blogs</h2>
-      <Notification message={errorMessage}/>
-      <p>
-        {user.name} logged in
+      <Link style={padding} to='/'>home</Link>
+      {!user &&
+        <Link style={padding} to='/login'>login</Link>
+      }
+      {user &&
         <button onClick={handleLogout}>logout</button>
-      </p>
-      <Togglable buttonLabel='create'>
-        <BlogForm createBlog={createBlog}/>
-      </Togglable>
-      {blogs.map(blog => {
-        return (
-          <Blog key={blog.id}
-            blog={blog}
-            updateLikes={updateBlogLikes}
+      }
+      <Routes>
+        <Route path='/blogs/:id' element={
+          <Blog blog={blog}
             deleteBlog={deleteBlog}
-            userName={user.name}
-          />
-        )}
-      )}
+            updateLikes={updateBlogLikes}
+            user={user}/>}
+        />
+        <Route path='/' element={<BlogList blogs={blogs}/>}/>
+        <Route path='/login' element={loginForm()}/>
+      </Routes>
     </div>
   )
+
 }
 
 export default App
