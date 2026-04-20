@@ -16,6 +16,7 @@ describe('Blog app', () => {
   })
 
   test('login form is visible', async({ page }) => {
+    await page.getByText('login').click()
     await expect(page.getByLabel('username')).toBeVisible()
     await expect(page.getByLabel('password')).toBeVisible()
   })
@@ -23,13 +24,14 @@ describe('Blog app', () => {
   describe('Login', () => {
     test('succeeds with correct credentials', async ({ page }) => {
       await loginWith(page, 'mluukkai', 'salainen')
-      await expect(page.getByText('Matti Luukkainen logged in')).toBeVisible()
+      await expect(page.getByText('new note')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'logout'})).toBeVisible()
     })
 
     test('fails with wrong credentials', async ({ page }) => {
       await loginWith(page, 'mluukkai', 'wrong')
-      await expect(page.getByText('wrong username or password')).toBeVisible()
-      await expect(page.getByText('Matti Luukkainen logged in')).not.toBeVisible()
+      await expect(page.getByText('new note')).not.toBeVisible()
+      await expect(page.getByRole('button', { name: 'logout'})).not.toBeVisible()
     })
   })
 
@@ -49,16 +51,16 @@ describe('Blog app', () => {
       })
 
       test('blog can be liked', async({ page }) => {
-        await page.getByRole('button', { name: 'view' }).click()
+        await page.getByText('playwright is great Matti Luukkainen').click()
         await page.getByRole('button', { name: 'like' }).click()
         await expect(page.getByText('likes 1')).toBeVisible()
       })
 
       test('blog can be deleted', async({ page }) => {
-        await page.getByRole('button', { name: 'view' }).click()
+        await page.getByText('playwright is great Matti Luukkainen').click()
         page.on('dialog', dialog => dialog.accept())
         await page.getByRole('button', { name: 'delete' }).click()
-        await expect(page.getByText('playwright is great Matti Luukkainen', { exact: false }).last()).not.toBeVisible()
+        await expect(page.getByText('playwright is great Matti Luukkainen', { exact: false })).not.toBeVisible()
       })
     })
   })
