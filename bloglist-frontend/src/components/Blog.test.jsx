@@ -1,32 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { findByRole, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Blog from './Blog'
 
-test('renders the blog\'s title and author, but does not render its URL or number of likes by default', () => {
-  const blog = {
-    title: 'Clean code is required',
-    author: 'Uncle Bob',
-    url: 'http://objectorientedprogamming.com',
-    likes: 3,
-    user: {
-      username: 'mluukkai',
-      name: 'Matti Luukkainen'
-    }
-  }
-
-  const { container } = render(<Blog blog={blog}/>)
-  const untoggled = container.querySelector('.untoggled')
-  const toggled = container.querySelector('.toggled')
-
-  expect(untoggled).toHaveTextContent('Clean code is required Uncle Bob')
-  expect(untoggled).toBeVisible()
-
-  expect(toggled).toHaveTextContent('http://objectorientedprogamming.com')
-  expect(toggled).toHaveTextContent('likes 3')
-  expect(toggled).not.toBeVisible()
-})
-
-test('checks that the blog\'s URL and number of likes are shown when the button is clicked', async () => {
+test('renders blog title, author, url and likes but not the buttons when user is not logged in', async () => {
   const blog = {
     title: 'Clean code is required',
     author: 'Uncle Bob',
@@ -40,20 +16,16 @@ test('checks that the blog\'s URL and number of likes are shown when the button 
 
   render(<Blog blog={blog}/>)
 
-  const user = userEvent.setup()
-  const button = screen.getByText('view')
-
-  await user.click(button)
-
-  const url = screen.getByText('http://objectorientedprogamming.com')
-  const likes = screen.getByText('likes 3')
-
-  expect(url).toBeVisible()
-  expect(likes).toBeVisible()
-
+  expect(screen.getByText(`${blog.title} ${blog.author}`)).toBeVisible()
+  expect(screen.getByText(`${blog.url}`)).toBeVisible()
+  expect(screen.getByText('likes 3')).toBeVisible()
+  const likeButton = screen.queryByRole('button', { name: 'like' })
+  const deleteButton = screen.queryByRole('button', { name: 'delete' })
+  expect(likeButton).toBeNull()
+  expect(deleteButton).toBeNull()
 })
 
-test('when like button is called twice event handler is also called twice.', async () => {
+test('authenticated user who is not the blog creator is only shown like button', async () => {
   const blog = {
     title: 'Clean code is required',
     author: 'Uncle Bob',
@@ -65,20 +37,38 @@ test('when like button is called twice event handler is also called twice.', asy
     }
   }
 
-  const mockHandler = vi.fn()
+  const user = {
+    username: 'artos',
+    name: 'Artos Hellas'
+  }
 
-  render(<Blog blog={blog} updateLikes={mockHandler}/>)
+  render(<Blog blog={blog} user={user}/>)
 
-  const user = userEvent.setup()
-  const button = screen.getByText('view')
+  expect(screen.getByRole('button', { name: 'like' })).toBeVisible()
+  const deleteButton = screen.queryByRole('button', { name: 'delete' })
+  expect(deleteButton).toBeNull()
+})
 
-  await user.click(button)
+test('blog creator is also shown the delete button', async () => {
+  const blog = {
+    title: 'Clean code is required',
+    author: 'Uncle Bob',
+    url: 'http://objectorientedprogamming.com',
+    likes: 3,
+    user: {
+      username: 'mluukkai',
+      name: 'Matti Luukkainen'
+    }
+  }
 
-  const likeButton = screen.getByText('like')
+  const user = {
+    username: 'mluukkai',
+    name: 'Matti Luukkainen'
+  }
 
-  await user.click(likeButton)
-  await user.click(likeButton)
+  render(<Blog blog={blog} user={user}/>)
 
-  expect(mockHandler.mock.calls).toHaveLength(2)
+  expect(screen.getByRole('button', { name: 'like' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'delete' })).toBeVisible()
 })
 

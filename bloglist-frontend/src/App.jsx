@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Link, useMatch } from 'react-router-dom'
+import { Routes, Route, Link, useMatch, useNavigate } from 'react-router-dom'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import BlogList from './components/BlogList'
@@ -15,6 +15,7 @@ const App = () => {
   const [user, setUser] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
 
+  const navigate = useNavigate()
   const match = useMatch('/blogs/:id')
 
   const blog = match
@@ -28,6 +29,7 @@ const App = () => {
       blogService.setToken(user.token)
       setUser(user)
       window.localStorage.setItem('loggedBlogappUser', JSON.stringify(user))
+      navigate('/')
     } catch {
       setErrorMessage({ text: 'wrong username or password', type: 'error' })
       setTimeout(() => {
@@ -42,6 +44,7 @@ const App = () => {
       .then(() => {
         setBlogs(blogs.filter(b => b.id !== blogId))
       })
+    navigate('/')
   }
 
   const handleLogout = () => {
@@ -55,6 +58,7 @@ const App = () => {
       .then(returnedBlog => {
         setBlogs(blogs.concat(returnedBlog))
       })
+    navigate('/')
   }
 
   const updateBlogLikes = (blogId, updatedBlogObject) => {
@@ -114,7 +118,10 @@ const App = () => {
         <Link style={padding} to='/login'>login</Link>
       }
       {user &&
-        <button onClick={handleLogout}>logout</button>
+        <>
+          <Link style={padding} to='/create'>new note</Link>
+          <button onClick={handleLogout}>logout</button>
+        </>
       }
       <Routes>
         <Route path='/blogs/:id' element={
@@ -125,6 +132,7 @@ const App = () => {
         />
         <Route path='/' element={<BlogList blogs={blogs}/>}/>
         <Route path='/login' element={loginForm()}/>
+        <Route path='/create' element={<BlogForm createBlog={createBlog}/>}/>
       </Routes>
     </div>
   )
