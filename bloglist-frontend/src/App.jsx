@@ -143,8 +143,10 @@ const App = () => {
           }
         </Toolbar>
       </AppBar>
+      <div style={{ marginTop: 20 }}>
+        <Notification notification={notification}/>
+      </div>
 
-      <Notification notification={notification}/>
       <Routes>
         <Route path='/blogs/:id' element={
           <Blog blog={blog}

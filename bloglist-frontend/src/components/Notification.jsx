@@ -6,7 +6,7 @@ const Notification = ({ notification }) => {
   }
 
   return (
-    <Alert type={notification.type}>
+    <Alert severity={notification.type}>
       {notification.text}
     </Alert>
   )

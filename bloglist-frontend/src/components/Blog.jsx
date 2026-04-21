@@ -1,3 +1,4 @@
+import { Card, CardContent, Typography, Link, Button } from '@mui/material'
 import { useParams } from 'react-router-dom'
 
 const Blog = ({ blog, updateLikes, deleteBlog, user }) => {
@@ -27,22 +28,26 @@ const Blog = ({ blog, updateLikes, deleteBlog, user }) => {
   }
 
   return (
-    <div>
-      <h1>{blog.title} {blog.author}</h1>
-      {blog.url}
-      <div>
-        likes {blog.likes}
-        {user &&
-          <button onClick={handleLike}>like</button>
-        }
-      </div>
-      <div>
-        {blog.user.name}
-      </div>
-      {blog.user.name === userName && (
-        <button onClick={handleDelete}>delete</button>
-      )}
-    </div>
+    <Card>
+      <CardContent>
+        <Typography variant='h5'>{blog.title}</Typography>
+        <Typography sx={{ color: 'text.secondary' }}>By {blog.author}</Typography>
+        <div style={{ marginTop: 5, marginBottom: 5 }}>
+          <Link>{blog.url}</Link>
+        </div>
+        <Typography sx={{ marginTop: 1, marginBottom: 1 }}variant='body2'>Added by {blog.user.name}</Typography>
+        <div style={{ marginTop: 5 }}>
+          <Typography component="div">{blog.likes} likes
+            {user &&
+            <Button variant="outlined" onClick={handleLike} sx={{ marginLeft: 1 }}>like</Button>
+            }
+            {blog.user.name === userName && (
+              <Button variant="outlined" color="error" onClick={handleDelete} sx={{ marginLeft: 1 }}>delete</Button>
+            )}
+          </Typography>
+        </div>
+      </CardContent>
+    </Card>
   )
 }
 
