@@ -1,3 +1,4 @@
+import { TextField, Button } from '@mui/material'
 import { useState } from 'react'
 
 const BlogForm = ({ createBlog }) => {
@@ -22,24 +23,17 @@ const BlogForm = ({ createBlog }) => {
     <h2>create new</h2>
     <form onSubmit={addBlog}>
       <div>
-        <label>
-          title:
-          <input type='text' value={title} onChange={({ target }) => setTitle( target.value )} placeholder='enter title'/>
-        </label>
+        <TextField id="outlined-basic" label="title" variant="outlined" type='text' value={title} onChange={({ target }) => setTitle( target.value )} placeholder='enter title' sx={{ width: 500, maxWidth: '100%' }}/>
       </div>
       <div>
-        <label>
-          author:
-          <input type='text' value={author} onChange={({ target }) => setAuthor( target.value )} placeholder='enter author'/>
-        </label>
+        <TextField id="outlined-basic" label="author" variant="outlined" type='text' value={author} onChange={({ target }) => setAuthor( target.value )} placeholder='enter author'sx={{ width: 500, maxWidth: '100%', marginTop: 2 }} />
       </div>
       <div>
-        <label>
-          url:
-          <input type='text' value={url} onChange={({ target }) => setUrl( target.value )} placeholder='enter url'/>
-        </label>
+        <TextField id="outlined-basic" label="url" variant="outlined" type='text' value={url} onChange={({ target }) => setUrl( target.value )} placeholder='enter url' sx={{ width: 500, maxWidth: '100%', marginTop: 2 }} />
       </div>
-      <button type='submit'>create</button>
+      <div>
+        <Button type='submit' variant="contained" sx={{ marginTop: 3 }}>create</Button>
+      </div>
     </form>
   </>)
 }

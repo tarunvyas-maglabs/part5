@@ -8,12 +8,14 @@ import Notification from './components/Notification'
 import Togglable from './components/Togglable'
 import BlogForm from './components/BlogForm'
 
+import { TextField, Button, Container } from '@mui/material'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
+  const [notification, setNotification] = useState(null)
 
   const navigate = useNavigate()
   const match = useMatch('/blogs/:id')
@@ -31,9 +33,9 @@ const App = () => {
       window.localStorage.setItem('loggedBlogappUser', JSON.stringify(user))
       navigate('/')
     } catch {
-      setErrorMessage({ text: 'wrong username or password', type: 'error' })
+      setNotification({ text: 'wrong username or password', type: 'error' })
       setTimeout(() => {
-        setErrorMessage(null)
+        setNotification(null)
       }, 5000)
     }
   }
@@ -71,25 +73,28 @@ const App = () => {
 
   const loginForm = () => (
     <form onSubmit={handleSubmit}>
+      <h2>Log in to application</h2>
       <div>
-        <label>
-          username
-          <input type='text'
-            value={username}
-            onChange={({ target }) => setUsername(target.value)}
-          />
-        </label>
+        <TextField
+          id="standard-basic"
+          label="username" variant="standard"
+          type='text'
+          value={username}
+          onChange={({ target }) => setUsername(target.value)}
+        />
       </div>
       <div>
-        <label>
-          password
-          <input type='password'
-            value={password}
-            onChange={ ({ target }) => setPassword(target.value) }
-          />
-        </label>
+        <TextField
+          id="standard-basic"
+          label="password" variant="standard"
+          type='password'
+          value={password}
+          onChange={ ({ target }) => setPassword(target.value) }
+        />
       </div>
-      <button type='submit'>login</button>
+      <div>
+        <Button type='submit' variant="contained" style={{ marginTop: 20 }}>login</Button>
+      </div>
     </form>
   )
 
@@ -97,7 +102,7 @@ const App = () => {
     blogService.getAll().then(blogs =>
       setBlogs(blogs.sort((a, b) => b.likes - a.likes))
     )
-  }, [blogs])
+  }, [])
 
   useEffect(() => {
     const loggedUser = window.localStorage.getItem('loggedBlogappUser')
@@ -112,17 +117,21 @@ const App = () => {
   }
 
   return(
-    <div>
-      <Link style={padding} to='/'>home</Link>
-      {!user &&
-        <Link style={padding} to='/login'>login</Link>
-      }
-      {user &&
-        <>
-          <Link style={padding} to='/create'>new note</Link>
-          <button onClick={handleLogout}>logout</button>
-        </>
-      }
+    <Container>
+      <div>
+        <Link style={padding} to='/'>home</Link>
+        {!user &&
+          <Link style={padding} to='/login'>login</Link>
+        }
+        {user &&
+          <>
+            <Link style={padding} to='/create'>new blog</Link>
+            <button onClick={handleLogout}>logout</button>
+          </>
+        }
+      </div>
+
+      <Notification notification={notification}/>
       <Routes>
         <Route path='/blogs/:id' element={
           <Blog blog={blog}
@@ -134,7 +143,7 @@ const App = () => {
         <Route path='/login' element={loginForm()}/>
         <Route path='/create' element={<BlogForm createBlog={createBlog}/>}/>
       </Routes>
-    </div>
+    </Container>
   )
 
 }
