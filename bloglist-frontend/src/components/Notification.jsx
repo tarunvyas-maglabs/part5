@@ -1,12 +1,14 @@
+import { Alert } from '@mui/material'
+
 const Notification = ({ notification }) => {
   if (notification === null) {
     return null
   }
 
   return (
-    <div className={`message ${notification.type}`}>
+    <Alert type={notification.type}>
       {notification.text}
-    </div>
+    </Alert>
   )
 }
 

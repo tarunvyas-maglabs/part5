@@ -8,7 +8,7 @@ import Notification from './components/Notification'
 import Togglable from './components/Togglable'
 import BlogForm from './components/BlogForm'
 
-import { TextField, Button, Container } from '@mui/material'
+import { TextField, Button, Container, AppBar, Toolbar, Typography } from '@mui/material'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -58,7 +58,12 @@ const App = () => {
     blogService
       .create(blogObject)
       .then(returnedBlog => {
+        console.log(returnedBlog)
         setBlogs(blogs.concat(returnedBlog))
+        setNotification({ text: `a new blog ${blogObject.title} by ${returnedBlog.user.name} added`, type: 'success' })
+        setTimeout(() => {
+          setNotification(null)
+        }, 5000)
       })
     navigate('/')
   }
@@ -112,24 +117,32 @@ const App = () => {
     }
   }, [])
 
-  const padding = {
-    padding: 5
-  }
+  const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' }}
 
   return(
     <Container>
-      <div>
-        <Link style={padding} to='/'>home</Link>
-        {!user &&
-          <Link style={padding} to='/login'>login</Link>
-        }
-        {user &&
-          <>
-            <Link style={padding} to='/create'>new blog</Link>
-            <button onClick={handleLogout}>logout</button>
-          </>
-        }
-      </div>
+      <AppBar position="static">
+        <Toolbar>
+          <Typography
+            variant="h6"
+            noWrap
+            component="div"
+            sx={{ flexGrow: 1, display: { xs: 'none', sm: 'block' } }}
+          >
+            BLOG APP
+          </Typography>
+          <Button color='inherit' component={Link} to='/' sx={style}>home</Button>
+          {!user &&
+            <Button color='inherit' component={Link} to='/login' sx={style}>login</Button>
+          }
+          {user &&
+            <>
+              <Button color='inherit' component={Link} to='/create' sx={style}>new blog</Button>
+              <Button color='inherit' onClick={handleLogout} sx={style}>logout</Button>
+            </>
+          }
+        </Toolbar>
+      </AppBar>
 
       <Notification notification={notification}/>
       <Routes>
